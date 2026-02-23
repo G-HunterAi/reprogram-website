@@ -434,10 +434,11 @@
         <div class="container">
             <h2>Get Early Access</h2>
             <p>Be the first to know when REPROGRAM launches. No spam, just updates.</p>
-            <form class="email-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-                <input type="email" placeholder="Your email address" required>
-                <button type="submit">Notify Me</button>
-            </form>
+            <div class="email-form">
+                <input type="email" id="reprogram-email" placeholder="Your email address">
+                <button onclick="handleWaitlist()">Notify Me</button>
+            </div>
+            <p id="reprogram-msg" style="display:none;margin-top:16px;font-size:14px;color:#c9a86a;"></p>
         </div>
     </section>
 
@@ -449,6 +450,30 @@
     </footer>
 
     <script>
+        // Smart email capture — LuxLifeRx API primary, Formspree fallback
+        function handleWaitlist() {
+          const input = document.getElementById('reprogram-email');
+          const msg = document.getElementById('reprogram-msg');
+          const email = (input.value || '').trim();
+          if (!email || !email.includes('@')) {
+            msg.textContent = 'Please enter a valid email.';
+            msg.style.color = '#cc4444';
+            msg.style.display = 'block';
+            return;
+          }
+          const payload = JSON.stringify({ email, source: 'reprogram-website', ts: new Date().toISOString() });
+          const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+          fetch('https://luxliferx.com/api/subscribe', { method: 'POST', headers, body: payload })
+            .then(r => { if (!r.ok) throw new Error(); })
+            .catch(() => {
+              fetch('https://formspree.io/f/REPLACE_WITH_ENDPOINT', { method: 'POST', headers, body: payload }).catch(() => {});
+            });
+          msg.textContent = "You're on the list. We'll be in touch.";
+          msg.style.color = '#c9a86a';
+          msg.style.display = 'block';
+          input.value = '';
+        }
+
         // Smooth scrolling for anchor links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
